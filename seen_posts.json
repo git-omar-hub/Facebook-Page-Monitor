@@ -1,4 +1,6 @@
 {
-  "initialized": false,
-  "seen_ids": []
+  "initialized": true,
+  "seen_ids": [
+    "1024062717428931"
+  ]
 }

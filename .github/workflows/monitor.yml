@@ -1,0 +1,45 @@
+name: Facebook page monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Every 30 minutes (UTC). GitHub scheduled workflows are not guaranteed to start exactly on time.
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-page-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Facebook page and send notifications
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python monitor.py
+
+      - name: Save seen post IDs
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seen_posts.json
+          git diff --cached --quiet || git commit -m "Update seen Facebook posts"
+          git push

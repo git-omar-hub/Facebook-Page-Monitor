@@ -26,12 +26,12 @@ def post_url(item):
 
 def post_text(item):
     value = item.get("text") or item.get("message") or item.get("caption") or ""
-    return str(value).strip() or "(لا يوجد نص؛ قد يكون المنشور صورة أو فيديو)"
+    return str(value).strip() or "(No text; may be a photo or video post)"
 
 def notify(topic, item):
     url = f"https://ntfy.sh/{quote(topic, safe='')}"
-    title = "منشور جديد على صفحة الأكاديمية"
-    body = f"{post_text(item)}\n\nفتح المنشور: {post_url(item)}"
+    title = "New post on the academy page"
+    body = f"{post_text(item)}\n\nOpen post: {post_url(item)}"
     headers = {
         "Title": title,
         "Priority": "5",
@@ -45,9 +45,9 @@ def main():
     apify_token = os.environ.get("APIFY_TOKEN")
     ntfy_topic = os.environ.get("NTFY_TOPIC")
     if not apify_token:
-        fail("أضف APIFY_TOKEN في GitHub Secrets.")
+        fail("Add APIFY_TOKEN to GitHub Secrets.")
     if not ntfy_topic:
-        fail("أضف NTFY_TOPIC في GitHub Secrets.")
+        fail("Add NTFY_TOPIC to GitHub Secrets.")
 
     # Apify actor input schema: startUrls + resultsLimit.
     endpoint = f"https://api.apify.com/v2/acts/{ACTOR_ID}/run-sync-get-dataset-items"
@@ -74,14 +74,14 @@ def main():
             posts.append((pid, item))
 
     if not posts:
-        fail("لم يرجع Apify أي منشور بمعرّف واضح. راجع نتيجة التشغيل في Apify قبل تعديل النظام.")
+        fail("Apify returned no post with a clear ID. Check the run output in Apify before modifying the system.")
 
     state = {"initialized": False, "seen_ids": []}
     if STATE_FILE.exists():
         try:
             state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         except Exception:
-            fail("ملف seen_posts.json غير صالح؛ لم يتم تغييره لتجنب إرسال تنبيهات مكررة.")
+            fail("seen_posts.json is invalid; left unchanged to avoid duplicate notifications.")
 
     current_ids = [pid for pid, _ in posts]
     if not state.get("initialized"):

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   schedule:
     # Every 30 minutes (UTC). GitHub scheduled workflows are not guaranteed to start exactly on time.
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
